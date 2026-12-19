@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { students } from '../shared/storage.js'
 
-const inputClass = 'mt-1 w-full rounded-lg border p-2'
+const inputClass =
+    'mt-1 w-full rounded-xl border border-slate-300 bg-white p-2.5 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100'
+const labelClass = 'block text-sm font-medium text-slate-700'
 
 export default function AssignmentForm({ assignment, onSave, onCancel }) {
     const [form, setForm] = useState({
@@ -32,44 +34,72 @@ export default function AssignmentForm({ assignment, onSave, onCancel }) {
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="block">
+        <form onSubmit={handleSubmit} className="space-y-4">
+            <label className={labelClass}>
                 Title
                 <input name="title" value={form.title} onChange={update} required className={inputClass} />
             </label>
-            <label className="block">
+            <label className={labelClass}>
                 Description
-                <textarea name="description" value={form.description} onChange={update} required className={inputClass} />
+                <textarea name="description" value={form.description} onChange={update} required rows={3} className={inputClass} />
             </label>
-            <label className="block">
-                Due date
-                <input type="date" name="dueDate" value={form.dueDate} onChange={update} required className={inputClass} />
-            </label>
-            <label className="block">
-                Drive link
-                <input type="url" name="driveLink" value={form.driveLink} onChange={update} required className={inputClass} />
-            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+                <label className={labelClass}>
+                    Due date
+                    <input type="date" name="dueDate" value={form.dueDate} onChange={update} required className={inputClass} />
+                </label>
+                <label className={labelClass}>
+                    Drive link
+                    <input type="url" name="driveLink" value={form.driveLink} onChange={update} required className={inputClass} />
+                </label>
+            </div>
 
-            <fieldset>
-                <legend>Assign to</legend>
-                <label className="mr-4">
-                    <input type="radio" name="assign" checked={forAll} onChange={() => setForAll(true)} /> All students
-                </label>
-                <label>
-                    <input type="radio" name="assign" checked={!forAll} onChange={() => setForAll(false)} /> Selected students
-                </label>
-                {!forAll &&
-                    students.map((s) => (
-                        <label key={s.id} className="mt-1 block">
-                            <input type="checkbox" checked={selected.includes(s.id)} onChange={() => toggle(s.id)} /> {s.name}
-                        </label>
-                    ))}
+            <fieldset className="rounded-xl bg-slate-50 p-3">
+                <legend className="px-1 text-sm font-medium text-slate-700">Assign to</legend>
+                <div className="flex flex-wrap gap-4">
+                    <label className="flex items-center gap-2">
+                        <input type="radio" name="assign" checked={forAll} onChange={() => setForAll(true)} className="accent-indigo-600" />
+                        All students
+                    </label>
+                    <label className="flex items-center gap-2">
+                        <input type="radio" name="assign" checked={!forAll} onChange={() => setForAll(false)} className="accent-indigo-600" />
+                        Selected students
+                    </label>
+                </div>
+                {!forAll && (
+                    <div className="mt-3 grid gap-1 sm:grid-cols-2">
+                        {students.map((s) => (
+                            <label key={s.id} className="flex items-center gap-2 rounded-lg p-1.5 hover:bg-white">
+                                <input
+                                    type="checkbox"
+                                    checked={selected.includes(s.id)}
+                                    onChange={() => toggle(s.id)}
+                                    className="accent-indigo-600"
+                                />
+                                {s.name}
+                            </label>
+                        ))}
+                    </div>
+                )}
             </fieldset>
 
-            {error && <p role="alert" className="text-red-700">{error}</p>}
+            {error && (
+                <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">
+                    {error}
+                </p>
+            )}
             <div className="flex justify-end gap-2">
-                <button type="button" onClick={onCancel} className="rounded-lg border px-4 py-2">Cancel</button>
-                <button disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-white disabled:opacity-50">
+                <button
+                    type="button"
+                    onClick={onCancel}
+                    className="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 hover:bg-slate-50"
+                >
+                    Cancel
+                </button>
+                <button
+                    disabled={saving}
+                    className="cursor-pointer rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-2 font-medium text-white shadow-sm disabled:opacity-50"
+                >
                     {saving ? 'Saving...' : 'Save'}
                 </button>
             </div>
